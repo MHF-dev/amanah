@@ -1,12 +1,33 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
-export function Page({ title, subtitle, action, printHeader = true, children }: { title: string; subtitle?: string; action?: ReactNode; printHeader?: boolean; children: ReactNode }) {
+export function Page({
+  title,
+  subtitle,
+  action,
+  icon: Icon,
+  tone = "bg-brand-50 text-brand-700",
+  printHeader = true,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  icon?: ComponentType<{ size?: number }>;
+  tone?: string;
+  printHeader?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 pt-5 pb-28">
       <header className={`flex items-start justify-between gap-3 ${printHeader ? "" : "no-print"}`}>
-        <div>
+        {Icon && (
+          <span className={`no-print mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+            <Icon size={24} />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold text-brand-800">{title}</h1>
-          {subtitle && <p className="text-sm text-black/60">{subtitle}</p>}
+          {subtitle && <p className="text-sm text-ink/60">{subtitle}</p>}
         </div>
         {action && <div className="no-print shrink-0">{action}</div>}
       </header>
@@ -20,7 +41,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
     <label className="block">
       <span className="label">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-black/50">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-ink/50">{hint}</span>}
     </label>
   );
 }
@@ -67,12 +88,12 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface p-5 sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-brand-800">{title}</h2>
-          <button className="rounded-full p-2 text-black/50 hover:bg-black/5" onClick={onClose} aria-label="বন্ধ করুন">
+          <button className="rounded-full p-2 text-ink/50 hover:bg-ink/5" onClick={onClose} aria-label="বন্ধ করুন">
             ✕
           </button>
         </div>
@@ -83,17 +104,17 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
 }
 
 export function Stat({ label, value, tone = "default" }: { label: string; value: ReactNode; tone?: "default" | "brand" | "warn" }) {
-  const tones = { default: "bg-white", brand: "bg-brand-700 text-white", warn: "bg-amber-50 text-amber-900" };
+  const tones = { default: "bg-surface", brand: "bg-brand-700 text-white", warn: "bg-amber-50 text-amber-900" };
   return (
-    <div className={`rounded-2xl p-4 shadow-sm ring-1 ring-black/5 ${tones[tone]}`}>
-      <div className={`text-xs ${tone === "brand" ? "text-white/70" : "text-black/55"}`}>{label}</div>
+    <div className={`rounded-2xl p-4 shadow-sm ring-1 ring-ink/5 ${tones[tone]}`}>
+      <div className={`text-xs ${tone === "brand" ? "text-white/70" : "text-ink/55"}`}>{label}</div>
       <div className="mt-1 text-xl font-bold">{value}</div>
     </div>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-black/15 p-6 text-center text-sm text-black/50">{children}</div>;
+  return <div className="rounded-2xl border border-dashed border-ink/15 p-6 text-center text-sm text-ink/50">{children}</div>;
 }
 
 export function Notice({ tone = "info", children }: { tone?: "info" | "warn"; children: ReactNode }) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LoanIcon } from "../components/icons";
 import { Empty, Field, Modal, Notice, NumberInput, Page, Stat, confirmDelete } from "../components/ui";
 import { remove, upsert, useData } from "../lib/store";
 import type { Loan, LoanDirection, LoanPayment } from "../lib/types";
@@ -31,7 +32,7 @@ function status(l: Loan, today = todayIso()): Status {
 const STATUS_LABEL: Record<Status, [string, string]> = {
   active: ["চলমান", "bg-brand-100 text-brand-800"],
   overdue: ["মেয়াদ পেরিয়েছে", "bg-amber-100 text-amber-900"],
-  repaid: ["পরিশোধিত", "bg-black/5 text-black/60"],
+  repaid: ["পরিশোধিত", "bg-ink/5 text-ink/60"],
   forgiven: ["মাফ করা হয়েছে", "bg-purple-100 text-purple-800"],
 };
 
@@ -50,7 +51,7 @@ export default function Loans() {
   const viewed = data.loans.find((l) => l.id === viewing) ?? null;
 
   return (
-    <Page
+    <Page icon={LoanIcon} tone="bg-sky-50 text-sky-700"
       title="করযে হাসানা"
       subtitle="সুদমুক্ত ধারের লিখিত হিসাব (সূরা বাকারা ২:২৮২)"
       action={
@@ -64,9 +65,9 @@ export default function Loans() {
         <Stat label="আমি দেব" value={<span className="text-red-700">{taka(totalTaken)}</span>} />
       </div>
 
-      <div className="grid grid-cols-2 rounded-xl bg-black/5 p-1 text-sm font-medium">
+      <div className="grid grid-cols-2 rounded-xl bg-ink/5 p-1 text-sm font-medium">
         {(["given", "taken"] as const).map((t) => (
-          <button key={t} className={`rounded-lg py-2 ${tab === t ? "bg-white shadow-sm" : "text-black/55"}`} onClick={() => setTab(t)}>
+          <button key={t} className={`rounded-lg py-2 ${tab === t ? "bg-surface shadow-sm" : "text-ink/55"}`} onClick={() => setTab(t)}>
             {t === "given" ? "যাদের ধার দিয়েছি" : "যাদের কাছে ধার নিয়েছি"}
           </button>
         ))}
@@ -107,7 +108,7 @@ function LoanRow({ loan, onClick }: { loan: Loan; onClick: () => void }) {
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="font-semibold">{loan.person || "নাম নেই"}</div>
-            <div className="text-xs text-black/50">
+            <div className="text-xs text-ink/50">
               {dateBn(loan.date)}
               {loan.dueDate && ` · ফেরতের তারিখ ${dateBn(loan.dueDate)}`}
             </div>
@@ -115,14 +116,37 @@ function LoanRow({ loan, onClick }: { loan: Loan; onClick: () => void }) {
           <span className={`chip ${STATUS_LABEL[st][1]}`}>{STATUS_LABEL[st][0]}</span>
         </div>
         <div className="mt-2 flex items-end justify-between">
-          <div className="text-sm text-black/55">মোট {taka(loan.amount)}</div>
+          <div className="text-sm text-ink/55">মোট {taka(loan.amount)}</div>
           <div className="text-lg font-bold">{taka(out)} বাকি</div>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/5">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/5">
           <div className="h-full bg-brand-600" style={{ width: `${pct}%` }} />
         </div>
       </button>
     </li>
+  );
+}
+
+function addMonths(iso: string, months: number) {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setMonth(d.getMonth() + months);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function Chips({ options }: { options: { label: string; on: boolean; pick: () => void }[] }) {
+  return (
+    <div className="-mt-1 flex flex-wrap gap-1.5">
+      {options.map((o) => (
+        <button
+          type="button"
+          key={o.label}
+          className={`rounded-full px-3 py-1 text-xs ring-1 ${o.on ? "bg-brand-700 text-white ring-brand-700" : "bg-surface ring-ink/15"}`}
+          onClick={o.pick}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -150,6 +174,9 @@ function LoanForm({ initial, onClose }: { initial: Loan; onClose: () => void }) 
         <Field label="পরিমাণ (টাকা)">
           <NumberInput value={l.amount} onChange={(v) => set({ amount: v })} />
         </Field>
+        <Chips
+          options={[1000, 5000, 10000, 20000, 50000, 100000].map((v) => ({ label: taka(v), on: l.amount === v, pick: () => set({ amount: v }) }))}
+        />
         <div className="grid grid-cols-2 gap-3">
           <Field label="তারিখ">
             <input type="date" className="input" value={l.date} onChange={(e) => set({ date: e.target.value })} />
@@ -158,6 +185,17 @@ function LoanForm({ initial, onClose }: { initial: Loan; onClose: () => void }) 
             <input type="date" className="input" value={l.dueDate} min={l.date} onChange={(e) => set({ dueDate: e.target.value })} />
           </Field>
         </div>
+        <Chips
+          options={[
+            ["১ মাস", 1],
+            ["৩ মাস", 3],
+            ["৬ মাস", 6],
+            ["১ বছর", 12],
+          ].map(([label, m]) => {
+            const iso = addMonths(l.date || todayIso(), m as number);
+            return { label: `ফেরত ${label} পরে`, on: l.dueDate === iso, pick: () => set({ dueDate: iso }) };
+          })}
+        />
         <Field label="সাক্ষী" hint="কুরআনের নির্দেশ: দুজন পুরুষ, অথবা একজন পুরুষ ও দুজন নারী">
           <input className="input" value={l.witnesses} placeholder="নাম, কমা দিয়ে আলাদা করুন" onChange={(e) => set({ witnesses: e.target.value })} />
         </Field>
@@ -169,7 +207,7 @@ function LoanForm({ initial, onClose }: { initial: Loan; onClose: () => void }) 
             <input type="checkbox" className="mt-1" checked={l.includeInZakat} onChange={(e) => set({ includeInZakat: e.target.checked })} />
             <span>
               যাকাতের হিসাবে ধরুন
-              <span className="block text-xs text-black/50">ফেরত পাওয়ার আশা থাকলে পাওনা টাকার ওপরও যাকাত ফরজ। ফেরত পাওয়ার আশা না থাকলে টিক তুলে দিন।</span>
+              <span className="block text-xs text-ink/50">ফেরত পাওয়ার আশা থাকলে পাওনা টাকার ওপরও যাকাত ফরজ। ফেরত পাওয়ার আশা না থাকলে টিক তুলে দিন।</span>
             </span>
           </label>
         )}
@@ -254,9 +292,9 @@ function LoanDetail({ loan, onClose, onEdit }: { loan: Loan; onClose: () => void
     <Modal open title={loan.person || "হিসাব"} onClose={onClose}>
       <div className="space-y-4">
         <div className="rounded-2xl bg-brand-50 p-4">
-          <div className="text-sm text-black/60">{loan.direction === "given" ? "আপনি পাবেন" : "আপনি দেবেন"}</div>
+          <div className="text-sm text-ink/60">{loan.direction === "given" ? "আপনি পাবেন" : "আপনি দেবেন"}</div>
           <div className="text-3xl font-bold text-brand-800">{taka(out)}</div>
-          <div className="mt-1 text-sm text-black/60">
+          <div className="mt-1 text-sm text-ink/60">
             মোট {taka(loan.amount)} · {dateBn(loan.date)} {loan.dueDate && `· ফেরতের তারিখ ${dateBn(loan.dueDate)}`}
           </div>
           {overdueDays > 0 && (
@@ -272,13 +310,13 @@ function LoanDetail({ loan, onClose, onEdit }: { loan: Loan; onClose: () => void
         {loan.witnesses && <div className="text-sm">সাক্ষী: {loan.witnesses}</div>}
         {loan.phone && (
           <a className="text-sm text-brand-700 underline" href={`tel:${loan.phone}`}>
-            📞 {loan.phone}
+            ফোন: {loan.phone}
           </a>
         )}
-        {loan.note && <div className="text-sm text-black/65">{loan.note}</div>}
+        {loan.note && <div className="text-sm text-ink/65">{loan.note}</div>}
 
         {out > 0 && !loan.forgiven && (
-          <div className="space-y-2 rounded-2xl ring-1 ring-black/10 p-3">
+          <div className="space-y-2 rounded-2xl ring-1 ring-ink/10 p-3">
             <div className="text-sm font-semibold">ফেরত/কিস্তি যোগ করুন</div>
             <div className="flex gap-2">
               <NumberInput value={amount} onChange={setAmount} placeholder="টাকা" />
@@ -298,7 +336,7 @@ function LoanDetail({ loan, onClose, onEdit }: { loan: Loan; onClose: () => void
         {loan.payments.length > 0 && (
           <div>
             <div className="mb-1 text-sm font-semibold">ফেরতের ইতিহাস</div>
-            <ul className="divide-y divide-black/5 text-sm">
+            <ul className="divide-y divide-ink/5 text-sm">
               {loan.payments.map((p) => (
                 <li key={p.id} className="flex items-center justify-between py-1.5">
                   <span>{dateBn(p.date)}</span>
@@ -342,7 +380,7 @@ function LoanDetail({ loan, onClose, onEdit }: { loan: Loan; onClose: () => void
             </button>
           )}
         </div>
-        <p className="text-xs text-black/50">
+        <p className="text-xs text-ink/50">
           "লিখিত হিসাব শেয়ার" দিয়ে অপর পক্ষকে হোয়াটসঅ্যাপ/এসএমএসে পাঠান — দুজনের কাছেই একই রেকর্ড থাকবে।
         </p>
       </div>

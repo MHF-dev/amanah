@@ -150,3 +150,41 @@ describe("hijri display", () => {
     expect(HIJRI_MONTHS_BN).toHaveLength(12);
   });
 });
+
+import { buildReminders, dueNow, hawlIcs } from "./reminders";
+
+describe("reminders", () => {
+  const settings = { name: "", nisabBasis: "auto" as const, hawlStart: "2026-03-01", hijriOffset: 0, theme: "system" as const, reminderDays: 7 };
+  const empty = { assets: [], liabilities: [], loans: [], prices };
+
+  it("schedules the hawl reminder N days early", () => {
+    const rs = buildReminders({ ...empty, settings }, "2026-12-11");
+    expect(rs).toHaveLength(1);
+    expect(rs[0].notifyFrom).toBe("2027-02-12"); // hawl on 2027-02-19
+    expect(dueNow(rs, "2027-02-11")).toHaveLength(0);
+    expect(dueNow(rs, "2027-02-12")).toHaveLength(1);
+  });
+
+  it("is off when reminderDays is 0, but still reminds about loan due dates", () => {
+    const rs = buildReminders({ ...empty, loans: [loan({ dueDate: "2027-01-10", amount: 5000 })], settings: { ...settings, reminderDays: 0 } }, "2026-12-11");
+    expect(rs.map((r) => r.id)).toEqual(["loan-l-2027-01-10"]);
+    expect(rs[0].notifyFrom).toBe("2027-01-07");
+  });
+
+  it("skips repaid and forgiven loans", () => {
+    const rs = buildReminders(
+      { ...empty, loans: [loan({ dueDate: "2027-01-10", amount: 5000, forgiven: true }), loan({ dueDate: "2027-01-10", amount: 0 })], settings: { ...settings, reminderDays: 0 } },
+      "2026-12-11",
+    );
+    expect(rs).toHaveLength(0);
+  });
+
+  it("builds a calendar with five yearly hawl events and alarms", () => {
+    const ics = hawlIcs("2026-03-01", 7, "2026-12-11")!;
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(5);
+    expect(ics).toContain("DTSTART;VALUE=DATE:20270219");
+    expect(ics).toContain("TRIGGER:-P7D");
+    expect(ics).toContain("TRIGGER:-P1D");
+    expect(ics.startsWith("BEGIN:VCALENDAR")).toBe(true);
+  });
+});

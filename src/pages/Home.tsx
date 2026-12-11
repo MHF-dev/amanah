@@ -35,11 +35,11 @@ export default function Home() {
         <section className="card space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-brand-800">শুরু করুন</h2>
-            <span className="text-sm text-black/55">
+            <span className="text-sm text-ink/55">
               {bnDigits(steps.length)}টির {bnDigits(doneCount)}টি সম্পন্ন
             </span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-black/5">
+          <div className="h-1.5 overflow-hidden rounded-full bg-ink/5">
             <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
           </div>
           <ol className="space-y-1">
@@ -55,14 +55,14 @@ export default function Home() {
                   </span>
                   <span className="flex-1">
                     <span className={`block font-medium ${s.done ? "line-through" : ""}`}>{s.title}</span>
-                    <span className="block text-xs text-black/50">{s.hint}</span>
+                    <span className="block text-xs text-ink/50">{s.hint}</span>
                   </span>
-                  {!s.done && <ChevronIcon size={18} className="text-black/30" />}
+                  {!s.done && <ChevronIcon size={18} className="text-ink/30" />}
                 </a>
               </li>
             ))}
           </ol>
-          <p className="text-xs text-black/50">🔒 সব তথ্য শুধু আপনার এই ফোনেই থাকে — কোনো সার্ভারে যায় না।</p>
+          <p className="text-xs text-ink/50">সব তথ্য শুধু আপনার এই ফোনেই থাকে — কোনো সার্ভারে যায় না।</p>
         </section>
       )}
 
@@ -113,7 +113,7 @@ export default function Home() {
       </div>
       <Module href="#/ledger" icon={LedgerIcon} title="সম্পদের খাতা" sub="সব হিসাবের ভিত্তি — সম্পদ ও দেনা" tone="bg-stone-100 text-stone-700" wide />
 
-      <blockquote className="rounded-2xl bg-white/60 p-4 text-center text-sm text-black/60 ring-1 ring-black/5">
+      <blockquote className="rounded-2xl bg-surface/60 p-4 text-center text-sm text-ink/60 ring-1 ring-ink/5">
         “আর তোমরা সালাত কায়েম করো এবং যাকাত দাও।”
         <span className="mt-1 block text-xs">— সূরা বাকারা ২:৪৩</span>
       </blockquote>
@@ -132,10 +132,10 @@ function HeroStat({ label, value }: { label: string; value: string }) {
 
 function InfoTile({ href, label, value, sub, highlight }: { href: string; label: string; value: ReactNode; sub?: string; highlight?: boolean }) {
   return (
-    <a href={href} className={`rounded-2xl p-4 shadow-sm ring-1 ring-black/5 ${highlight ? "bg-amber-50" : "bg-white"}`}>
-      <div className="text-xs text-black/55">{label}</div>
+    <a href={href} className={`rounded-2xl p-4 shadow-sm ring-1 ring-ink/5 ${highlight ? "bg-amber-50" : "bg-surface"}`}>
+      <div className="text-xs text-ink/55">{label}</div>
       <div className={`mt-1 text-xl font-bold ${highlight ? "text-amber-900" : ""}`}>{value}</div>
-      {sub && <div className="mt-0.5 truncate text-xs text-black/50">{sub}</div>}
+      {sub && <div className="mt-0.5 truncate text-xs text-ink/50">{sub}</div>}
     </a>
   );
 }
@@ -143,7 +143,7 @@ function InfoTile({ href, label, value, sub, highlight }: { href: string; label:
 function ActionTile({ href, label, cta }: { href: string; label: string; cta: string }) {
   return (
     <a href={href} className="rounded-2xl border border-dashed border-brand-600/40 bg-brand-50/60 p-4">
-      <div className="text-xs text-black/55">{label}</div>
+      <div className="text-xs text-ink/55">{label}</div>
       <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-brand-700 px-3 py-1 text-sm font-semibold text-white">
         {cta}
         <ChevronIcon size={14} />
@@ -174,7 +174,7 @@ function Module({
       </span>
       <span className="flex-1">
         <span className="block font-semibold">{title}</span>
-        <span className="block text-xs text-black/50">{sub}</span>
+        <span className="block text-xs text-ink/50">{sub}</span>
       </span>
       {wide && <ChevronIcon size={18} />}
     </a>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { ScrollIcon } from "../components/icons";
 import { Field, Notice, NumberInput, Page } from "../components/ui";
 import { Counter, GROUPS } from "./Faraid";
 import { DEFAULT_ADVICE, update, useData } from "../lib/store";
@@ -15,7 +16,7 @@ export default function Will() {
   const a = analyzeWill(data);
 
   return (
-    <Page
+    <Page icon={ScrollIcon} tone="bg-violet-50 text-violet-700"
       title="ওসিয়তনামা"
       subtitle="আপনার খাতা থেকে তৈরি খসড়া · হানাফি মাযহাব"
       printHeader={false}
@@ -27,11 +28,11 @@ export default function Will() {
         )
       }
     >
-      <div className="no-print grid grid-cols-2 rounded-xl bg-black/5 p-1 text-sm font-medium">
-        <button className={`rounded-lg py-2 ${mode === "edit" ? "bg-white shadow-sm" : "text-black/55"}`} onClick={() => setMode("edit")}>
+      <div className="no-print grid grid-cols-2 rounded-xl bg-ink/5 p-1 text-sm font-medium">
+        <button className={`rounded-lg py-2 ${mode === "edit" ? "bg-surface shadow-sm" : "text-ink/55"}`} onClick={() => setMode("edit")}>
           ১. তথ্য দিন
         </button>
-        <button className={`rounded-lg py-2 ${mode === "preview" ? "bg-white shadow-sm" : "text-black/55"}`} onClick={() => setMode("preview")}>
+        <button className={`rounded-lg py-2 ${mode === "preview" ? "bg-surface shadow-sm" : "text-ink/55"}`} onClick={() => setMode("preview")}>
           ২. খসড়া দেখুন
         </button>
       </div>
@@ -62,9 +63,9 @@ function WillForm() {
   return (
     <div className="space-y-4">
       <Section title="ওসিয়তকারীর পরিচয়">
-        <div className="grid grid-cols-2 rounded-lg bg-black/5 p-0.5 text-sm font-medium">
+        <div className="grid grid-cols-2 rounded-lg bg-ink/5 p-0.5 text-sm font-medium">
           {(["male", "female"] as const).map((g) => (
-            <button key={g} className={`rounded-md py-1.5 ${w.gender === g ? "bg-white shadow-sm" : "text-black/55"}`} onClick={() => setWill({ gender: g })}>
+            <button key={g} className={`rounded-md py-1.5 ${w.gender === g ? "bg-surface shadow-sm" : "text-ink/55"}`} onClick={() => setWill({ gender: g })}>
               {g === "male" ? "পুরুষ" : "নারী"}
             </button>
           ))}
@@ -143,7 +144,7 @@ function WillForm() {
 
         <div className="space-y-2">
           {w.bequests.map((b) => (
-            <div key={b.id} className={`space-y-2 rounded-xl p-3 ring-1 ${b.isHeir ? "bg-amber-50 ring-amber-200" : "ring-black/10"}`}>
+            <div key={b.id} className={`space-y-2 rounded-xl p-3 ring-1 ${b.isHeir ? "bg-amber-50 ring-amber-200" : "ring-ink/10"}`}>
               <div className="flex gap-2">
                 <input className="input" placeholder="কাকে (ব্যক্তি/মসজিদ/মাদ্রাসা)" value={b.recipient} onChange={(e) => editBequest(w, b.id, { recipient: e.target.value })} />
                 <RemoveBtn onClick={() => setWill({ bequests: w.bequests.filter((y) => y.id !== b.id) })} />
@@ -175,7 +176,7 @@ function WillForm() {
         {w.includeShares &&
           GROUPS.map((g) => (
             <div key={g.title}>
-              <div className="mb-1 text-xs font-semibold text-black/50">{g.title}</div>
+              <div className="mb-1 text-xs font-semibold text-ink/50">{g.title}</div>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                 {g.keys
                   .filter((k) => !(w.gender === "male" && k === "husband") && !(w.gender === "female" && k === "wife"))
@@ -241,7 +242,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
     <section className="card space-y-3">
       <div>
         <h2 className="font-semibold">{title}</h2>
-        {hint && <p className="text-xs text-black/55">{hint}</p>}
+        {hint && <p className="text-xs text-ink/55">{hint}</p>}
       </div>
       {children}
     </section>
@@ -286,7 +287,7 @@ function Summary({ label, lines, negative }: { label: string; lines: WillLine[];
 
 // ─────────────────────────────── Document ───────────────────────────────
 
-const blank = (s: string, width = "10rem") => (s.trim() ? <strong>{s}</strong> : <span className="inline-block border-b border-dotted border-black/40" style={{ width }} />);
+const blank = (s: string, width = "10rem") => (s.trim() ? <strong>{s}</strong> : <span className="inline-block border-b border-dotted border-ink/40" style={{ width }} />);
 
 function WillDocument() {
   const data = useData();
@@ -301,7 +302,7 @@ function WillDocument() {
       <header className="space-y-1 text-center">
         <div className="text-xl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
         <h1 className="text-2xl font-bold text-brand-800">ওসিয়তনামা</h1>
-        <div className="text-sm text-black/60">
+        <div className="text-sm text-ink/60">
           {dateBn(today)} · {hijriBn(today)}
         </div>
       </header>
@@ -380,11 +381,11 @@ function WillDocument() {
         উপরের সব পরিশোধের পর বাকি সম্পত্তি আল্লাহ তাআলার নির্ধারিত বিধান (সূরা নিসা ৪:১১, ১২, ১৭৬) অনুযায়ী আমার শরিয়তসম্মত ওয়ারিশদের মধ্যে বণ্টন করবে। কাউকে বঞ্চিত করবে না, কারো অংশ কমাবে না, আর নারী ওয়ারিশদের অংশ যথাসময়ে বুঝিয়ে দেবে।
         {a.faraid && a.faraid.shares.length > 0 && (
           <div className="mt-3">
-            <div className="text-sm text-black/60">লেখার তারিখে আমার জীবিত ওয়ারিশ অনুযায়ী অংশ (মৃত্যুর সময় জীবিতদের ভিত্তিতে পুনরায় হিসাব করতে হবে):</div>
+            <div className="text-sm text-ink/60">লেখার তারিখে আমার জীবিত ওয়ারিশ অনুযায়ী অংশ (মৃত্যুর সময় জীবিতদের ভিত্তিতে পুনরায় হিসাব করতে হবে):</div>
             <table className="mt-2 w-full border-collapse text-sm">
               <tbody>
                 {a.faraid.shares.map((s) => (
-                  <tr key={s.key} className="border-b border-black/10">
+                  <tr key={s.key} className="border-b border-ink/10">
                     <td className="py-1 pr-2">
                       {HEIR_LABELS[s.key]} {s.count > 1 && `(${bnDigits(s.count)} জন, প্রত্যেকে ${fracBn(s.perPerson)})`}
                     </td>
@@ -426,7 +427,7 @@ function WillDocument() {
         <Sign title="সাক্ষী ২" name={w.witnesses[1]} extra="ঠিকানা:" />
       </div>
 
-      <footer className="no-print border-t border-black/10 pt-3 text-xs text-black/50">
+      <footer className="no-print border-t border-ink/10 pt-3 text-xs text-ink/50">
         এটি একটি খসড়া। প্রিন্ট করে নিজে ও দুজন সাক্ষী স্বাক্ষর করুন এবং একটি কপি ওয়াসির কাছে রাখুন। বাংলাদেশে মুসলিম ওসিয়ত নিবন্ধন বাধ্যতামূলক নয়, তবে সাব-রেজিস্ট্রি অফিসে নিবন্ধন করলে পরে বিরোধ কমে। জমিজমা বা জটিল পরিস্থিতিতে একজন মুফতি ও আইনজীবীর পরামর্শ নিন।
       </footer>
     </article>
@@ -450,10 +451,10 @@ function Table({ lines }: { lines: WillLine[] }) {
     <table className="mt-2 w-full border-collapse text-sm">
       <tbody>
         {lines.map((l, i) => (
-          <tr key={i} className="border-b border-black/10">
+          <tr key={i} className="border-b border-ink/10">
             <td className="py-1 pr-2">
               {l.label}
-              {l.detail && <span className="text-black/50"> — {l.detail}</span>}
+              {l.detail && <span className="text-ink/50"> — {l.detail}</span>}
             </td>
             <td className="py-1 text-right whitespace-nowrap">{taka(l.amount)}</td>
           </tr>
@@ -472,10 +473,10 @@ function Table({ lines }: { lines: WillLine[] }) {
 function Sign({ title, name, extra }: { title: string; name: string; extra: string }) {
   return (
     <div className="text-sm">
-      <div className="h-12 border-b border-black/60" />
+      <div className="h-12 border-b border-ink/60" />
       <div className="mt-1 font-semibold">{title}</div>
       <div>{name || "নাম: "}</div>
-      <div className="text-black/55">{extra}</div>
+      <div className="text-ink/55">{extra}</div>
     </div>
   );
 }

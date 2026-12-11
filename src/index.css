@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
   --color-brand-50: #eef7f1;
@@ -10,17 +12,61 @@
   --color-gold-300: #f5d77a;
   --color-gold-500: #c9a23a;
   --color-paper: #f7f5ef;
+  --color-surface: #ffffff;
+  --color-ink: #1c2321;
+  /* Single chart hue — validated against both surfaces (dataviz validator). */
+  --color-chart: #17734a;
 }
 
 html,
 body {
   background: var(--color-paper);
-  color: #1c2321;
+  color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ── Dark theme: its own steps, not an automatic inversion ───────────── */
+.dark {
+  color-scheme: dark;
+  --color-paper: #0f1512;
+  --color-surface: #18211d;
+  --color-ink: #e6ebe8;
+  --color-chart: #4cb67e;
+  --color-brand-50: #15301f;
+  --color-brand-100: #1d4129;
+  --color-brand-600: #2f9963;
+  --color-amber-50: #33270c;
+  --color-amber-100: #463510;
+  --color-amber-200: #5b4416;
+  --color-amber-800: #f0cf7e;
+  --color-amber-900: #f6dc98;
+  --color-red-50: #3a1717;
+  --color-red-100: #4b1d1d;
+  --color-red-600: #f19b9b;
+  --color-red-700: #f4a8a8;
+  --color-purple-50: #2a1f3a;
+  --color-purple-100: #35274a;
+  --color-purple-800: #d8c3f5;
+  --color-emerald-50: #12302a;
+  --color-emerald-700: #6fd6b0;
+  --color-sky-50: #10283a;
+  --color-sky-700: #8ccaf2;
+  --color-violet-50: #241f3f;
+  --color-violet-700: #c4b5fd;
+  --color-stone-100: #262b29;
+  --color-stone-700: #d6d3d1;
+}
+/* Brand text needs a lighter green on dark surfaces; brand fills stay deep. */
+.dark .text-brand-700,
+.dark .text-brand-800 {
+  color: #8fdcb0;
+}
+.dark .btn-ghost {
+  color: #8fdcb0;
+}
+
 @utility card {
-  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5;
+  @apply rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-ink/5;
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-1 rounded-xl px-4 py-2 font-medium transition active:scale-[.98] disabled:opacity-50;
@@ -35,10 +81,10 @@ body {
   @apply btn bg-red-50 text-red-700 hover:bg-red-100;
 }
 @utility input {
-  @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100;
+  @apply w-full rounded-xl border border-ink/10 bg-surface px-3 py-2 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100;
 }
 @utility label {
-  @apply mb-1 block text-sm font-medium text-black/70;
+  @apply mb-1 block text-sm font-medium text-ink/70;
 }
 @utility chip {
   @apply rounded-full px-2 py-0.5 text-xs font-medium;
@@ -50,6 +96,16 @@ body {
 }
 
 @media print {
+  .dark {
+    --color-paper: #ffffff;
+    --color-surface: #ffffff;
+    --color-ink: #1c2321;
+    --color-brand-50: #eef7f1;
+  }
+  .dark .text-brand-700,
+  .dark .text-brand-800 {
+    color: #0f5132;
+  }
   .no-print {
     display: none !important;
   }

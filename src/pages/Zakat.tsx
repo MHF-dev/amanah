@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { ZakatIcon } from "../components/icons";
 import { Empty, Field, Modal, Notice, NumberInput, Page, Stat, confirmDelete } from "../components/ui";
 import { remove, update, upsert, useData } from "../lib/store";
 import type { ZakatCategory, ZakatPayment } from "../lib/types";
 import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS, computeZakat, type ZakatLine } from "../lib/zakat";
-import { bnNum, dateBn, daysBetween, hijriAnniversary, hijriBn, nextHawl, taka, todayIso, uid } from "../lib/format";
+import { bnDigits, bnNum, dateBn, daysBetween, hijriAnniversary, hijriBn, hijriParts, nextHawl, parseDate, taka, todayIso, uid } from "../lib/format";
+import { ColumnChart } from "../components/charts";
+import { downloadFile, hawlIcs, notificationsSupported, requestNotifications } from "../lib/reminders";
 
 export const ZAKAT_CATEGORIES: Record<ZakatCategory, string> = {
   fuqara: "ফকির (নিঃস্ব)",
@@ -30,7 +33,7 @@ export default function Zakat() {
   const remaining = Math.max(0, r.zakatDue - paidThisYear);
 
   return (
-    <Page title="যাকাত" subtitle="হানাফি মাযহাব অনুযায়ী · চন্দ্রবছর (হাওল) পূর্ণ হলে ২.৫%">
+    <Page icon={ZakatIcon} tone="bg-emerald-50 text-emerald-700" title="যাকাত" subtitle="হানাফি মাযহাব অনুযায়ী · চন্দ্রবছর (হাওল) পূর্ণ হলে ২.৫%">
       {r.pricesMissing && (
         <Notice tone="warn">
           নিসাব হিসাবের জন্য সোনা/রূপার বর্তমান দাম লাগবে। <a href="#/settings" className="font-semibold underline">সেটিংসে দাম দিন</a> (বাজুসের সর্বশেষ দাম দেখে)।
@@ -45,17 +48,17 @@ export default function Zakat() {
       <section className="card space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">নিসাব</h2>
-          <span className={`chip ${r.meetsNisab ? "bg-brand-100 text-brand-800" : "bg-black/5 text-black/60"}`}>
+          <span className={`chip ${r.meetsNisab ? "bg-brand-100 text-brand-800" : "bg-ink/5 text-ink/60"}`}>
             {r.meetsNisab ? "নিসাব পূর্ণ — যাকাত ফরজ" : "নিসাব পূর্ণ হয়নি"}
           </span>
         </div>
-        <p className="text-sm text-black/65">
+        <p className="text-sm text-ink/65">
           {r.basisUsed === "silver"
             ? `রূপার নিসাব: ${bnNum(NISAB_SILVER_GRAMS)} গ্রাম (সাড়ে ৫২ ভরি) রূপার দাম = ${taka(r.nisabValue)}`
             : `সোনার নিসাব: ${bnNum(NISAB_GOLD_GRAMS)} গ্রাম (সাড়ে ৭ ভরি) সোনা। আপনার আছে ${bnNum(r.goldGrams)} গ্রাম।`}
         </p>
         {settings.nisabBasis === "auto" && (
-          <p className="text-xs text-black/50">
+          <p className="text-xs text-ink/50">
             শুধু সোনা থাকলে সোনার ওজন দিয়ে, আর নগদ টাকা বা অন্য সম্পদ মিশ্রিত থাকলে রূপার নিসাব দিয়ে হিসাব হয় (হানাফি মত)। সেটিংসে বদলানো যায়।
           </p>
         )}
@@ -66,14 +69,14 @@ export default function Zakat() {
         <Lines title="যাকাতযোগ্য সম্পদ" lines={r.assets} empty="খাতায় কোনো যাকাতযোগ্য সম্পদ নেই" />
         {r.receivables.length > 0 && <Lines title="ফেরতযোগ্য পাওনা (করযে হাসানা)" lines={r.receivables} />}
         {r.deductions.length > 0 && <Lines title="বাদ যাবে: দেনা" lines={r.deductions} negative />}
-        <div className="space-y-1 border-t border-black/10 pt-2 text-sm">
+        <div className="space-y-1 border-t border-ink/10 pt-2 text-sm">
           <Row label="মোট যাকাতযোগ্য" value={taka(r.totalAssets)} />
           <Row label="(−) দেনা" value={taka(r.totalDeductions)} />
           <Row label="নিট যাকাতযোগ্য সম্পদ" value={taka(r.net)} bold />
           <Row label="যাকাত (২.৫%)" value={taka(r.zakatDue)} bold />
         </div>
         {r.exempt.length > 0 && (
-          <details className="text-sm text-black/60">
+          <details className="text-sm text-ink/60">
             <summary className="cursor-pointer">যাকাতমুক্ত সম্পদ ({bnNum(r.exempt.length)}টি)</summary>
             <ul className="mt-2 space-y-1">
               {r.exempt.map((l, i) => (
@@ -109,9 +112,10 @@ export default function Zakat() {
             <div className="mt-1 font-semibold text-brand-800">
               পরবর্তী যাকাত আদায়ের তারিখ: {dateBn(due)} · {hijriBn(due)}
             </div>
-            <div className="text-black/60">{due === today ? "আজই!" : `আর ${bnNum(daysBetween(today, due))} দিন বাকি`}</div>
+            <div className="text-ink/60">{due === today ? "আজই!" : `আর ${bnNum(daysBetween(today, due))} দিন বাকি`}</div>
           </div>
         )}
+        {settings.hawlStart && <ReminderBox />}
       </section>
 
       <section className="card space-y-3">
@@ -127,7 +131,7 @@ export default function Zakat() {
         {data.zakatPayments.length === 0 ? (
           <Empty>কাকে কত যাকাত দিলেন লিখে রাখুন — পরের বছরের হিসাব সহজ হবে।</Empty>
         ) : (
-          <ul className="divide-y divide-black/5">
+          <ul className="divide-y divide-ink/5">
             {[...data.zakatPayments]
               .sort((a, b) => b.date.localeCompare(a.date))
               .map((p) => (
@@ -135,7 +139,7 @@ export default function Zakat() {
                   <button className="flex w-full justify-between py-2 text-left" onClick={() => setPay(p)}>
                     <div>
                       <div className="font-medium">{p.recipient || ZAKAT_CATEGORIES[p.category]}</div>
-                      <div className="text-xs text-black/50">
+                      <div className="text-xs text-ink/50">
                         {dateBn(p.date)} · {ZAKAT_CATEGORIES[p.category]}
                       </div>
                     </div>
@@ -145,8 +149,10 @@ export default function Zakat() {
               ))}
           </ul>
         )}
-        {periodStart && <p className="text-xs text-black/50">চলতি যাকাতবর্ষে ({dateBn(periodStart)} থেকে) দেওয়া হয়েছে: {taka(paidThisYear)}</p>}
+        {periodStart && <p className="text-xs text-ink/50">চলতি যাকাতবর্ষে ({dateBn(periodStart)} থেকে) দেওয়া হয়েছে: {taka(paidThisYear)}</p>}
       </section>
+
+      <YearlyChart />
 
       <Notice>
         যাকাত নিজের বাবা-মা, দাদা-দাদি, সন্তান, নাতি-নাতনি বা স্বামী/স্ত্রীকে দেওয়া যায় না। ভাই-বোন, চাচা, খালা প্রমুখ গরিব আত্মীয়কে দেওয়া যায় এবং তাতে দ্বিগুণ সওয়াব।
@@ -154,6 +160,64 @@ export default function Zakat() {
 
       {pay && <PaymentForm key={pay.id} initial={pay} onClose={() => setPay(null)} />}
     </Page>
+  );
+}
+
+function ReminderBox() {
+  const { settings } = useData();
+  const [perm, setPerm] = useState(notificationsSupported() ? Notification.permission : "denied");
+  const setDays = async (n: number) => {
+    update((d) => ({ ...d, settings: { ...d.settings, reminderDays: n } }));
+    if (n > 0) setPerm(await requestNotifications());
+  };
+  const ics = () => {
+    const text = hawlIcs(settings.hawlStart, settings.reminderDays);
+    if (text) downloadFile("amanah-zakat.ics", text, "text/calendar");
+  };
+  return (
+    <div className="space-y-2 border-t border-ink/5 pt-3">
+      <div className="text-sm font-medium">রিমাইন্ডার</div>
+      <div className="grid grid-cols-5 gap-1 rounded-xl bg-ink/5 p-1 text-xs font-medium">
+        {[0, 1, 3, 7, 15].map((n) => (
+          <button key={n} className={`rounded-lg py-2 ${settings.reminderDays === n ? "bg-surface shadow-sm" : "text-ink/55"}`} onClick={() => setDays(n)}>
+            {n === 0 ? "বন্ধ" : `${bnDigits(n)} দিন আগে`}
+          </button>
+        ))}
+      </div>
+      {settings.reminderDays > 0 && perm === "granted" && <p className="text-xs text-brand-700">✓ অ্যাপ খুললে বা ব্যাকগ্রাউন্ডে (ইনস্টল করা থাকলে) ফোনে নোটিফিকেশন আসবে।</p>}
+      {settings.reminderDays > 0 && perm !== "granted" && (
+        <p className="text-xs text-amber-800">নোটিফিকেশনের অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংস থেকে অনুমতি দিন, অথবা নিচের ক্যালেন্ডার ফাইলটি ব্যবহার করুন।</p>
+      )}
+      <button className="btn-ghost w-full text-sm" onClick={ics}>
+        ফোনের ক্যালেন্ডারে যোগ করুন (আগামী ৫ বছর)
+      </button>
+      <p className="text-xs text-ink/50">ক্যালেন্ডারের রিমাইন্ডার সব ফোনেই নির্ভরযোগ্যভাবে কাজ করে — অ্যাপ না খুললেও।</p>
+    </div>
+  );
+}
+
+function YearlyChart() {
+  const data = useData();
+  const byYear = new Map<number, number>();
+  for (const p of data.zakatPayments) {
+    const d = parseDate(p.date);
+    if (!d || p.amount <= 0) continue;
+    const y = hijriParts(d).y;
+    byYear.set(y, (byYear.get(y) ?? 0) + p.amount);
+  }
+  if (byYear.size === 0) return null;
+  const years = [...byYear.keys()].sort((a, b) => a - b);
+  const span: number[] = [];
+  for (let y = Math.max(years[0], years[years.length - 1] - 5); y <= years[years.length - 1]; y++) span.push(y);
+  const rows = span.map((y) => ({ label: `${bnDigits(y)} হি.`, value: byYear.get(y) ?? 0, display: taka(byYear.get(y) ?? 0) }));
+  return (
+    <section className="card space-y-3">
+      <div>
+        <h2 className="font-semibold">বছরভিত্তিক যাকাত প্রদান</h2>
+        <p className="text-xs text-ink/50">হিজরি বছর অনুযায়ী মোট প্রদান · কলামে চাপলে পরিমাণ দেখাবে</p>
+      </div>
+      <ColumnChart data={rows} format={(v) => taka(v)} caption="হিজরি বছর অনুযায়ী যাকাত প্রদানের কলাম চার্ট" />
+    </section>
   );
 }
 
@@ -165,8 +229,8 @@ function yearsSince(startIso: string, dueIso: string) {
 function Lines({ title, lines, negative, empty }: { title: string; lines: ZakatLine[]; negative?: boolean; empty?: string }) {
   return (
     <div>
-      <div className="mb-1 text-xs font-semibold text-black/50">{title}</div>
-      {lines.length === 0 && empty && <div className="text-sm text-black/45">{empty}</div>}
+      <div className="mb-1 text-xs font-semibold text-ink/50">{title}</div>
+      {lines.length === 0 && empty && <div className="text-sm text-ink/45">{empty}</div>}
       <ul className="space-y-1 text-sm">
         {lines.map((l, i) => (
           <li key={i} className="flex justify-between">

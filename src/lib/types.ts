@@ -95,7 +95,12 @@ export interface Settings {
   hawlStart: string;
   /** Days added to the Umm al-Qura Hijri date to match local moon sighting. */
   hijriOffset: number;
+  theme: Theme;
+  /** Show a reminder notification this many days before the hawl completes (0 = off). */
+  reminderDays: number;
 }
+
+export type Theme = "system" | "light" | "dark";
 
 export interface Bequest {
   id: string;

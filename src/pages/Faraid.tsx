@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ScaleIcon } from "../components/icons";
 import { Field, Notice, NumberInput, Page, Stat } from "../components/ui";
 import { useData } from "../lib/store";
 import { HEIR_LABELS, HEIR_MAX, computeEstate, computeFaraid, type HeirCounts, type HeirKey, type ShareBasis } from "../lib/faraid";
@@ -48,7 +49,7 @@ export default function Faraid() {
   const anyHeir = Object.values(effectiveHeirs).some((v) => (v ?? 0) > 0);
 
   return (
-    <Page
+    <Page icon={ScaleIcon} tone="bg-amber-50 text-amber-700"
       title="ফারায়েজ"
       subtitle="ইসলামি উত্তরাধিকার বণ্টন · হানাফি মাযহাব"
       action={
@@ -61,11 +62,11 @@ export default function Faraid() {
     >
       <section className="card no-print space-y-3">
         <h2 className="font-semibold">১. সম্পত্তি</h2>
-        <div className="grid grid-cols-2 rounded-xl bg-black/5 p-1 text-sm font-medium">
-          <button className={`rounded-lg py-2 ${source === "ledger" ? "bg-white shadow-sm" : "text-black/55"}`} onClick={() => setSource("ledger")}>
+        <div className="grid grid-cols-2 rounded-xl bg-ink/5 p-1 text-sm font-medium">
+          <button className={`rounded-lg py-2 ${source === "ledger" ? "bg-surface shadow-sm" : "text-ink/55"}`} onClick={() => setSource("ledger")}>
             আমার খাতা থেকে
           </button>
-          <button className={`rounded-lg py-2 ${source === "manual" ? "bg-white shadow-sm" : "text-black/55"}`} onClick={() => setSource("manual")}>
+          <button className={`rounded-lg py-2 ${source === "manual" ? "bg-surface shadow-sm" : "text-ink/55"}`} onClick={() => setSource("manual")}>
             অন্য কারো (হাতে লিখুন)
           </button>
         </div>
@@ -83,7 +84,7 @@ export default function Faraid() {
               <span>খাতার সব দেনা</span>
               <span>−{taka(worth.debts)}</span>
             </div>
-            <p className="pt-1 text-xs text-black/50">"আমি মারা গেলে কে কত পাবে" — জীবদ্দশায় পরিকল্পনার জন্য।</p>
+            <p className="pt-1 text-xs text-ink/50">"আমি মারা গেলে কে কত পাবে" — জীবদ্দশায় পরিকল্পনার জন্য।</p>
           </div>
         ) : (
           <Field label="মৃত ব্যক্তির মোট সম্পত্তির মূল্য (টাকা)" hint="জমি, বাড়ি, নগদ, সোনা, পাওনা — সব মিলিয়ে">
@@ -101,7 +102,7 @@ export default function Faraid() {
             <NumberInput value={wasiyyah} onChange={setWasiyyah} />
           </Field>
         </div>
-        {source === "ledger" && <p className="text-xs text-black/50">স্ত্রীর বাকি মোহরানাও দেনা — পরিশোধ না হয়ে থাকলে "অতিরিক্ত দেনা"-তে যোগ করুন।</p>}
+        {source === "ledger" && <p className="text-xs text-ink/50">স্ত্রীর বাকি মোহরানাও দেনা — পরিশোধ না হয়ে থাকলে "অতিরিক্ত দেনা"-তে যোগ করুন।</p>}
         {estate.wasiyyahCapped && (
           <Notice tone="warn">ওসিয়ত সর্বোচ্চ এক-তৃতীয়াংশ ({taka(estate.afterDebts / 3)}) পর্যন্ত কার্যকর। এর বেশি হলে ওয়ারিশদের সম্মতি লাগবে।</Notice>
         )}
@@ -111,18 +112,18 @@ export default function Faraid() {
       <section className="card no-print space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">২. জীবিত ওয়ারিশ</h2>
-          <div className="grid grid-cols-2 rounded-lg bg-black/5 p-0.5 text-xs font-medium">
-            <button className={`rounded-md px-3 py-1 ${deceased === "male" ? "bg-white shadow-sm" : ""}`} onClick={() => setDeceased("male")}>
+          <div className="grid grid-cols-2 rounded-lg bg-ink/5 p-0.5 text-xs font-medium">
+            <button className={`rounded-md px-3 py-1 ${deceased === "male" ? "bg-surface shadow-sm" : ""}`} onClick={() => setDeceased("male")}>
               মৃত পুরুষ
             </button>
-            <button className={`rounded-md px-3 py-1 ${deceased === "female" ? "bg-white shadow-sm" : ""}`} onClick={() => setDeceased("female")}>
+            <button className={`rounded-md px-3 py-1 ${deceased === "female" ? "bg-surface shadow-sm" : ""}`} onClick={() => setDeceased("female")}>
               মৃত নারী
             </button>
           </div>
         </div>
         {GROUPS.slice(0, showAll ? GROUPS.length : 3).map((g) => (
           <div key={g.title}>
-            <div className="mb-1 text-xs font-semibold text-black/50">{g.title}</div>
+            <div className="mb-1 text-xs font-semibold text-ink/50">{g.title}</div>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {g.keys
                 .filter((k) => !(deceased === "male" && k === "husband") && !(deceased === "female" && k === "wife"))
@@ -163,23 +164,23 @@ export default function Faraid() {
                   <th className="p-3 text-right">জনপ্রতি</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/5">
+              <tbody className="divide-y divide-ink/5">
                 {result.shares.map((s) => (
                   <tr key={s.key} className="align-top">
                     <td className="p-3">
                       <div className="font-semibold">
-                        {HEIR_LABELS[s.key]} {s.count > 1 && <span className="text-black/50">× {bnDigits(s.count)}</span>}
+                        {HEIR_LABELS[s.key]} {s.count > 1 && <span className="text-ink/50">× {bnDigits(s.count)}</span>}
                       </div>
-                      <div className="text-xs text-black/55">{s.reason}</div>
-                      <span className="chip mt-1 inline-block bg-black/5 text-black/60">{BASIS_LABEL[s.basis]}</span>
+                      <div className="text-xs text-ink/55">{s.reason}</div>
+                      <span className="chip mt-1 inline-block bg-ink/5 text-ink/60">{BASIS_LABEL[s.basis]}</span>
                     </td>
                     <td className="p-3 whitespace-nowrap">
                       <div className="font-semibold">{fracBn(s.share)}</div>
-                      <div className="text-xs text-black/50">{percentBn(s.share)}</div>
+                      <div className="text-xs text-ink/50">{percentBn(s.share)}</div>
                     </td>
                     <td className="p-3 text-right whitespace-nowrap">
                       <div className="font-bold">{taka(estate.net * s.perPerson.valueOf())}</div>
-                      <div className="text-xs text-black/50">
+                      <div className="text-xs text-ink/50">
                         {bnDigits(result.base * s.perPerson.n / s.perPerson.d)}/{bnDigits(result.base)} ভাগ
                       </div>
                     </td>
@@ -187,7 +188,7 @@ export default function Faraid() {
                 ))}
                 {!result.unallocated.isZero() && (
                   <tr>
-                    <td className="p-3 text-black/60">অবণ্টিত অবশিষ্টাংশ</td>
+                    <td className="p-3 text-ink/60">অবণ্টিত অবশিষ্টাংশ</td>
                     <td className="p-3">{fracBn(result.unallocated)}</td>
                     <td className="p-3 text-right">{taka(estate.net * result.unallocated.valueOf())}</td>
                   </tr>
@@ -205,7 +206,7 @@ export default function Faraid() {
                     <span>
                       {HEIR_LABELS[b.key]} {b.count > 1 && `× ${bnDigits(b.count)}`}
                     </span>
-                    <span className="text-right text-black/55">{b.reason}</span>
+                    <span className="text-right text-ink/55">{b.reason}</span>
                   </li>
                 ))}
               </ul>
@@ -218,7 +219,7 @@ export default function Faraid() {
           <a href="#/will" className="no-print btn-ghost w-full text-sm">
             এই হিসাব দিয়ে নিজের ওসিয়তনামা তৈরি করুন →
           </a>
-          <p className="text-xs text-black/50">
+          <p className="text-xs text-ink/50">
             মোট সম্পত্তিকে {bnNum(result.base)} ভাগে ভাগ করলে প্রত্যেকে পূর্ণসংখ্যায় ভাগ পান। জমি ভাগের ক্ষেত্রে শতাংশ/কাঠা এই অনুপাতে ভাগ করুন।
             চূড়ান্ত বণ্টনের আগে একজন বিজ্ঞ মুফতি ও আইনজীবীর সাথে মিলিয়ে নিন।
           </p>
@@ -239,15 +240,15 @@ function Line({ label, value }: { label: string; value: number }) {
 
 export function Counter({ label, value, max, onChange }: { label: string; value: number; max?: number; onChange: (v: number) => void }) {
   return (
-    <div className={`flex items-center justify-between rounded-xl px-3 py-1.5 ${value > 0 ? "bg-brand-50" : "bg-black/[.03]"}`}>
+    <div className={`flex items-center justify-between rounded-xl px-3 py-1.5 ${value > 0 ? "bg-brand-50" : "bg-ink/[.03]"}`}>
       <span className="text-sm">{label}</span>
       <div className="flex items-center gap-2">
-        <button className="h-8 w-8 rounded-full bg-white text-lg shadow-sm disabled:opacity-30" disabled={value <= 0} onClick={() => onChange(value - 1)} aria-label={`${label} কমান`}>
+        <button className="h-8 w-8 rounded-full bg-surface text-lg shadow-sm disabled:opacity-30" disabled={value <= 0} onClick={() => onChange(value - 1)} aria-label={`${label} কমান`}>
           −
         </button>
         <span className="w-5 text-center font-semibold">{bnDigits(value)}</span>
         <button
-          className="h-8 w-8 rounded-full bg-white text-lg shadow-sm disabled:opacity-30"
+          className="h-8 w-8 rounded-full bg-surface text-lg shadow-sm disabled:opacity-30"
           disabled={max !== undefined && value >= max}
           onClick={() => onChange(value + 1)}
           aria-label={`${label} বাড়ান`}
