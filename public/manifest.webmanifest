@@ -1,0 +1,10 @@
+{
+  "name": "আমানাহ — যাকাত, ফারায়েজ ও করযে হাসানা",
+  "short_name": "আমানাহ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#0f5132",
+  "lang": "bn",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

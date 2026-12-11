@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  --color-brand-50: #eef7f1;
+  --color-brand-100: #d5ecdd;
+  --color-brand-600: #17734a;
+  --color-brand-700: #0f5132;
+  --color-brand-800: #0b3d26;
+  --color-gold-300: #f5d77a;
+  --color-gold-500: #c9a23a;
+  --color-paper: #f7f5ef;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: #1c2321;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility card {
+  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1 rounded-xl px-4 py-2 font-medium transition active:scale-[.98] disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-700 text-white hover:bg-brand-800;
+}
+@utility btn-ghost {
+  @apply btn bg-brand-50 text-brand-700 hover:bg-brand-100;
+}
+@utility btn-danger {
+  @apply btn bg-red-50 text-red-700 hover:bg-red-100;
+}
+@utility input {
+  @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-black/70;
+}
+@utility chip {
+  @apply rounded-full px-2 py-0.5 text-xs font-medium;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+}
