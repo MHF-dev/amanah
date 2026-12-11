@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-export function Page({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
+export function Page({ title, subtitle, action, printHeader = true, children }: { title: string; subtitle?: string; action?: ReactNode; printHeader?: boolean; children: ReactNode }) {
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 pt-5 pb-28">
-      <header className="flex items-start justify-between gap-3">
+      <header className={`flex items-start justify-between gap-3 ${printHeader ? "" : "no-print"}`}>
         <div>
           <h1 className="text-2xl font-bold text-brand-800">{title}</h1>
           {subtitle && <p className="text-sm text-black/60">{subtitle}</p>}

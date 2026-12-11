@@ -5,7 +5,7 @@ import { HEIR_LABELS, HEIR_MAX, computeEstate, computeFaraid, type HeirCounts, t
 import { netWorth } from "../lib/zakat";
 import { bnDigits, bnNum, fracBn, percentBn, taka } from "../lib/format";
 
-const GROUPS: { title: string; keys: HeirKey[] }[] = [
+export const GROUPS: { title: string; keys: HeirKey[] }[] = [
   { title: "স্বামী/স্ত্রী", keys: ["husband", "wife"] },
   { title: "সন্তান ও নাতি-নাতনি", keys: ["son", "daughter", "sonsSon", "sonsDaughter"] },
   { title: "বাবা-মা ও দাদা-দাদি/নানি", keys: ["father", "mother", "grandfather", "paternalGrandmother", "maternalGrandmother"] },
@@ -215,6 +215,9 @@ export default function Faraid() {
           {result.notes.map((n, i) => (
             <Notice key={i}>{n}</Notice>
           ))}
+          <a href="#/will" className="no-print btn-ghost w-full text-sm">
+            এই হিসাব দিয়ে নিজের ওসিয়তনামা তৈরি করুন →
+          </a>
           <p className="text-xs text-black/50">
             মোট সম্পত্তিকে {bnNum(result.base)} ভাগে ভাগ করলে প্রত্যেকে পূর্ণসংখ্যায় ভাগ পান। জমি ভাগের ক্ষেত্রে শতাংশ/কাঠা এই অনুপাতে ভাগ করুন।
             চূড়ান্ত বণ্টনের আগে একজন বিজ্ঞ মুফতি ও আইনজীবীর সাথে মিলিয়ে নিন।
@@ -234,7 +237,7 @@ function Line({ label, value }: { label: string; value: number }) {
   );
 }
 
-function Counter({ label, value, max, onChange }: { label: string; value: number; max?: number; onChange: (v: number) => void }) {
+export function Counter({ label, value, max, onChange }: { label: string; value: number; max?: number; onChange: (v: number) => void }) {
   return (
     <div className={`flex items-center justify-between rounded-xl px-3 py-1.5 ${value > 0 ? "bg-brand-50" : "bg-black/[.03]"}`}>
       <span className="text-sm">{label}</span>

@@ -77,7 +77,7 @@ export default function Home() {
         </a>
       )}
 
-      <div className="grid grid-cols-3 gap-3 text-center text-sm">
+      <div className="grid grid-cols-2 gap-3 text-center text-sm sm:grid-cols-4">
         <a href="#/zakat" className="card">
           <div className="text-2xl">🕌</div>
           <div className="mt-1 font-semibold">যাকাত</div>
@@ -89,6 +89,10 @@ export default function Home() {
         <a href="#/faraid" className="card">
           <div className="text-2xl">⚖️</div>
           <div className="mt-1 font-semibold">ফারায়েজ</div>
+        </a>
+        <a href="#/will" className="card">
+          <div className="text-2xl">📜</div>
+          <div className="mt-1 font-semibold">ওসিয়তনামা</div>
         </a>
       </div>
 

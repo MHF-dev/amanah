@@ -5,6 +5,8 @@ import Zakat from "./pages/Zakat";
 import Loans from "./pages/Loans";
 import Faraid from "./pages/Faraid";
 import Settings from "./pages/Settings";
+import Will from "./pages/Will";
+import { applyUpdate, usePwa } from "./lib/pwa";
 
 const ROUTES = {
   "/": { label: "হোম", icon: "⌂", el: Home },
@@ -13,6 +15,7 @@ const ROUTES = {
   "/loans": { label: "ঋণ", icon: "🤝", el: Loans },
   "/faraid": { label: "ফারায়েজ", icon: "⚖️", el: Faraid },
   "/settings": { label: "সেটিংস", icon: "⚙︎", el: Settings },
+  "/will": { label: "ওসিয়ত", icon: "📜", el: Will },
 } as const;
 type Path = keyof typeof ROUTES;
 const NAV: Path[] = ["/", "/ledger", "/zakat", "/loans", "/faraid"];
@@ -34,8 +37,20 @@ export default function App() {
   }, []);
 
   const Page = ROUTES[path].el;
+  const pwa = usePwa();
   return (
     <>
+      {!pwa.online && (
+        <div className="no-print bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-900">অফলাইন — সব কাজ চলবে, তথ্য এই ডিভাইসে সংরক্ষিত হচ্ছে</div>
+      )}
+      {pwa.updateReady && (
+        <div className="no-print flex items-center justify-center gap-3 bg-brand-700 px-4 py-2 text-sm text-white">
+          নতুন সংস্করণ এসেছে
+          <button className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-brand-800" onClick={applyUpdate}>
+            আপডেট করুন
+          </button>
+        </div>
+      )}
       <main>
         <Page />
       </main>

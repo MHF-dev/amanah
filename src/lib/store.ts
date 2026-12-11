@@ -1,7 +1,34 @@
 import { useSyncExternalStore } from "react";
-import type { AppData } from "./types";
+import type { AppData, Will } from "./types";
 
 const KEY = "amanah:v1";
+
+export const DEFAULT_ADVICE =
+  "আমি আমার পরিবার ও সন্তানদের আল্লাহকে ভয় করার, পাঁচ ওয়াক্ত সালাত কায়েম করার, পরস্পরের সাথে আত্মীয়তার সম্পর্ক বজায় রাখার এবং এই সম্পত্তি নিয়ে কোনো বিবাদে না জড়িয়ে আল্লাহর নির্ধারিত বিধান (ফারায়েজ) অনুযায়ী বণ্টন করার ওসিয়ত করছি।";
+
+export const emptyWill = (): Will => ({
+  fullName: "",
+  fatherName: "",
+  motherName: "",
+  nid: "",
+  address: "",
+  gender: "male",
+  mahrDue: 0,
+  funeral: 0,
+  unpaidZakat: 0,
+  fidya: 0,
+  otherDues: "",
+  bequests: [],
+  amanat: [],
+  heirs: {},
+  includeShares: true,
+  executor: { name: "", relation: "", phone: "" },
+  guardian: { name: "", relation: "", phone: "" },
+  funeralWishes: "আমার কাফন-দাফন সুন্নাহ অনুযায়ী সাদাসিধেভাবে সম্পন্ন করবে এবং অপচয় বা সুন্নাহবিরোধী কোনো আনুষ্ঠানিকতা করবে না।",
+  advice: DEFAULT_ADVICE,
+  witnesses: ["", ""],
+  place: "",
+});
 
 export const emptyData = (): AppData => ({
   version: 1,
@@ -11,6 +38,7 @@ export const emptyData = (): AppData => ({
   zakatPayments: [],
   prices: { gold: { k22: 0, k21: 0, k18: 0, traditional: 0 }, silver: 0, updatedAt: "" },
   settings: { name: "", nisabBasis: "auto", hawlStart: "" },
+  will: emptyWill(),
 });
 
 function normalize(raw: unknown): AppData {
@@ -22,6 +50,16 @@ function normalize(raw: unknown): AppData {
     ...r,
     prices: { ...base.prices, ...r.prices, gold: { ...base.prices.gold, ...r.prices?.gold } },
     settings: { ...base.settings, ...r.settings },
+    will: {
+      ...base.will,
+      ...r.will,
+      executor: { ...base.will.executor, ...r.will?.executor },
+      guardian: { ...base.will.guardian, ...r.will?.guardian },
+      bequests: Array.isArray(r.will?.bequests) ? r.will.bequests : [],
+      amanat: Array.isArray(r.will?.amanat) ? r.will.amanat : [],
+      witnesses: Array.isArray(r.will?.witnesses) ? [r.will.witnesses[0] ?? "", r.will.witnesses[1] ?? ""] : ["", ""],
+      heirs: r.will?.heirs && typeof r.will.heirs === "object" ? r.will.heirs : {},
+    },
     assets: Array.isArray(r.assets) ? r.assets : [],
     liabilities: Array.isArray(r.liabilities) ? r.liabilities : [],
     loans: Array.isArray(r.loans) ? r.loans.map((l) => ({ ...l, payments: Array.isArray(l.payments) ? l.payments : [] })) : [],

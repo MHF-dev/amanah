@@ -44,6 +44,11 @@ body {
   @apply rounded-full px-2 py-0.5 text-xs font-medium;
 }
 
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -54,5 +59,9 @@ body {
   .card {
     box-shadow: none;
     border: 1px solid #ddd;
+  }
+  .will-doc {
+    border: none;
+    padding: 0 !important;
   }
 }

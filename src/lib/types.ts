@@ -95,6 +95,55 @@ export interface Settings {
   hawlStart: string;
 }
 
+export interface Bequest {
+  id: string;
+  recipient: string;
+  purpose: string;
+  amount: number;
+  /** A bequest to an heir only takes effect if the other heirs consent. */
+  isHeir: boolean;
+}
+
+export interface Amanat {
+  id: string;
+  owner: string;
+  description: string;
+}
+
+export interface Person {
+  name: string;
+  relation: string;
+  phone: string;
+}
+
+export interface Will {
+  fullName: string;
+  fatherName: string;
+  motherName: string;
+  nid: string;
+  address: string;
+  gender: "male" | "female";
+  /** Unpaid mahr owed to the wife — a debt paid before anything else. */
+  mahrDue: number;
+  /** Estimated funeral cost. */
+  funeral: number;
+  /** Unpaid zakat the testator asks to be paid (Hanafi: from the 1/3). */
+  unpaidZakat: number;
+  /** Fidya for missed prayers/fasts the testator asks to be paid (from the 1/3). */
+  fidya: number;
+  otherDues: string;
+  bequests: Bequest[];
+  amanat: Amanat[];
+  heirs: Record<string, number>;
+  includeShares: boolean;
+  executor: Person;
+  guardian: Person;
+  funeralWishes: string;
+  advice: string;
+  witnesses: [string, string];
+  place: string;
+}
+
 export interface AppData {
   version: 1;
   assets: Asset[];
@@ -103,4 +152,5 @@ export interface AppData {
   zakatPayments: ZakatPayment[];
   prices: Prices;
   settings: Settings;
+  will: Will;
 }

@@ -4,11 +4,13 @@ import { emptyData, getData, replaceAll, update, useData } from "../lib/store";
 import type { Karat, NisabBasis } from "../lib/types";
 import { KARAT_LABELS } from "../lib/zakat";
 import { dateBn, todayIso } from "../lib/format";
+import { promptInstall, usePwa } from "../lib/pwa";
 
 export default function Settings() {
   const data = useData();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
+  const pwa = usePwa();
 
   const setPrice = (p: { gold?: Partial<Record<Karat, number>>; silver?: number }) =>
     update((d) => ({
@@ -88,6 +90,27 @@ export default function Settings() {
             </span>
           </label>
         ))}
+      </section>
+
+      <section className="card space-y-3">
+        <h2 className="font-semibold">অফলাইন ব্যবহার</h2>
+        <p className="text-sm text-black/60">
+          {pwa.installed
+            ? "অ্যাপটি এই ডিভাইসে ইনস্টল করা আছে। ইন্টারনেট ছাড়াই সব কাজ চলবে।"
+            : pwa.offlineReady
+              ? "✓ অফলাইনে চলার জন্য প্রস্তুত। একবার খোলা হলে এরপর ইন্টারনেট ছাড়াই চলবে।"
+              : "প্রথমবার ইন্টারনেটসহ খুললে অ্যাপটি অফলাইনের জন্য সংরক্ষিত হয়।"}
+        </p>
+        {pwa.canInstall && (
+          <button className="btn-primary text-sm" onClick={promptInstall}>
+            📲 ফোনে অ্যাপ হিসেবে ইনস্টল করুন
+          </button>
+        )}
+        {!pwa.installed && !pwa.canInstall && (
+          <p className="text-xs text-black/50">
+            আইফোনে: Safari-তে শেয়ার বাটন → "Add to Home Screen"। অ্যান্ড্রয়েডে: Chrome মেনু (⋮) → "Install app" বা "Add to Home screen"।
+          </p>
+        )}
       </section>
 
       <section className="card space-y-3">
