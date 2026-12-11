@@ -93,6 +93,8 @@ export interface Settings {
   nisabBasis: NisabBasis;
   /** Gregorian ISO date on which wealth first reached nisab (start of the hawl). */
   hawlStart: string;
+  /** Days added to the Umm al-Qura Hijri date to match local moon sighting. */
+  hijriOffset: number;
 }
 
 export interface Bequest {

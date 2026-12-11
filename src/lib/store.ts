@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { AppData, Will } from "./types";
+import { setHijriOffset } from "./format";
 
 const KEY = "amanah:v1";
 
@@ -37,7 +38,7 @@ export const emptyData = (): AppData => ({
   loans: [],
   zakatPayments: [],
   prices: { gold: { k22: 0, k21: 0, k18: 0, traditional: 0 }, silver: 0, updatedAt: "" },
-  settings: { name: "", nisabBasis: "auto", hawlStart: "" },
+  settings: { name: "", nisabBasis: "auto", hawlStart: "", hijriOffset: 0 },
   will: emptyWill(),
 });
 
@@ -77,9 +78,11 @@ function load(): AppData {
 }
 
 let state: AppData = load();
+setHijriOffset(state.settings.hijriOffset);
 const listeners = new Set<() => void>();
 
 function emit() {
+  setHijriOffset(state.settings.hijriOffset);
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
@@ -115,6 +118,7 @@ export function useData(): AppData {
 window.addEventListener("storage", (e) => {
   if (e.key === KEY) {
     state = load();
+    setHijriOffset(state.settings.hijriOffset);
     listeners.forEach((l) => l());
   }
 });

@@ -7,15 +7,16 @@ import Faraid from "./pages/Faraid";
 import Settings from "./pages/Settings";
 import Will from "./pages/Will";
 import { applyUpdate, usePwa } from "./lib/pwa";
+import { GearIcon, HomeIcon, LedgerIcon, LoanIcon, ScaleIcon, ScrollIcon, ZakatIcon } from "./components/icons";
 
 const ROUTES = {
-  "/": { label: "হোম", icon: "⌂", el: Home },
-  "/ledger": { label: "খাতা", icon: "📒", el: Ledger },
-  "/zakat": { label: "যাকাত", icon: "🕌", el: Zakat },
-  "/loans": { label: "ঋণ", icon: "🤝", el: Loans },
-  "/faraid": { label: "ফারায়েজ", icon: "⚖️", el: Faraid },
-  "/settings": { label: "সেটিংস", icon: "⚙︎", el: Settings },
-  "/will": { label: "ওসিয়ত", icon: "📜", el: Will },
+  "/": { label: "হোম", icon: HomeIcon, el: Home },
+  "/ledger": { label: "খাতা", icon: LedgerIcon, el: Ledger },
+  "/zakat": { label: "যাকাত", icon: ZakatIcon, el: Zakat },
+  "/loans": { label: "ঋণ", icon: LoanIcon, el: Loans },
+  "/faraid": { label: "ফারায়েজ", icon: ScaleIcon, el: Faraid },
+  "/settings": { label: "সেটিংস", icon: GearIcon, el: Settings },
+  "/will": { label: "ওসিয়ত", icon: ScrollIcon, el: Will },
 } as const;
 type Path = keyof typeof ROUTES;
 const NAV: Path[] = ["/", "/ledger", "/zakat", "/loans", "/faraid"];
@@ -56,18 +57,24 @@ export default function App() {
       </main>
       <nav className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-black/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <ul className="mx-auto grid max-w-2xl grid-cols-5">
-          {NAV.map((p) => (
-            <li key={p}>
-              <a
-                href={`#${p}`}
-                aria-current={path === p ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 py-2 text-xs ${path === p ? "font-semibold text-brand-700" : "text-black/50"}`}
-              >
-                <span className="text-lg leading-none">{ROUTES[p].icon}</span>
-                {ROUTES[p].label}
-              </a>
-            </li>
-          ))}
+          {NAV.map((p) => {
+            const Icon = ROUTES[p].icon;
+            const active = path === p || (p === "/faraid" && path === "/will");
+            return (
+              <li key={p}>
+                <a
+                  href={`#${p}`}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-col items-center gap-0.5 pt-1.5 pb-2 text-[11px] ${active ? "font-semibold text-brand-700" : "text-black/50"}`}
+                >
+                  <span className={`flex h-8 w-14 items-center justify-center rounded-full transition ${active ? "bg-brand-100" : ""}`}>
+                    <Icon size={22} />
+                  </span>
+                  {ROUTES[p].label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </>

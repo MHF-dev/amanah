@@ -32,8 +32,20 @@ export function dateBn(iso: string) {
 }
 
 // ── Hijri (Umm al-Qura) ──────────────────────────────────────
-const hijriNumeric = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
-const hijriMonthBn = new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura", { month: "long" });
+export const HIJRI_MONTHS_BN = [
+  "মুহাররম",
+  "সফর",
+  "রবিউল আউয়াল",
+  "রবিউস সানি",
+  "জমাদিউল আউয়াল",
+  "জমাদিউস সানি",
+  "রজব",
+  "শাবান",
+  "রমযান",
+  "শাওয়াল",
+  "যিলকদ",
+  "যিলহজ",
+];
 
 export interface HijriParts {
   y: number;
@@ -41,17 +53,49 @@ export interface HijriParts {
   d: number;
 }
 
+// Month names come from our own list: some phones' browsers (e.g. Chrome on Android) ship
+// without Bengali Hijri month names and silently print Gregorian ones ("জুলাই").
+const hijriNumeric = (() => {
+  try {
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
+    return f.resolvedOptions().calendar === "islamic-umalqura" ? f : null;
+  } catch {
+    return null;
+  }
+})();
+
+/** Tabular (arithmetic) Islamic calendar — fallback when the browser has no Umm al-Qura data. */
+export function tabularHijri(date: Date): HijriParts {
+  const jd = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000 + 2440587.5) + 0.5;
+  const toJd = (y: number, m: number, d: number) => d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + 1948439.5 - 1;
+  const y = Math.floor((30 * (jd - 1948439.5) + 10646) / 10631);
+  const m = Math.min(12, Math.ceil((jd - (29 + toJd(y, 1, 1))) / 29.5) + 1);
+  const d = jd - toJd(y, m, 1) + 1;
+  return { y, m, d };
+}
+
+/** Days to shift the Hijri date, e.g. −1 to follow Bangladesh's local moon sighting. */
+let hijriOffset = 0;
+export const setHijriOffset = (n: number) => {
+  hijriOffset = Number.isInteger(n) ? Math.max(-2, Math.min(2, n)) : 0;
+};
+
 export function hijriParts(date: Date): HijriParts {
-  const parts = hijriNumeric.formatToParts(date);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  return { y: get("year"), m: get("month"), d: get("day") };
+  const shifted = new Date(date.getFullYear(), date.getMonth(), date.getDate() + hijriOffset, 12);
+  if (hijriNumeric) {
+    const parts = hijriNumeric.formatToParts(Date.UTC(shifted.getFullYear(), shifted.getMonth(), shifted.getDate(), 12));
+    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+    const r = { y: get("year"), m: get("month"), d: get("day") };
+    if (r.y > 1300 && r.y < 1700 && r.m >= 1 && r.m <= 12 && r.d >= 1 && r.d <= 30) return r;
+  }
+  return tabularHijri(shifted);
 }
 
 export function hijriBn(iso: string) {
   const d = parseDate(iso);
   if (!d) return "—";
-  const { y, d: day } = hijriParts(d);
-  return `${bnDigits(day)} ${hijriMonthBn.format(d)} ${bnDigits(y)} হিজরি`;
+  const { y, m, d: day } = hijriParts(d);
+  return `${bnDigits(day)} ${HIJRI_MONTHS_BN[m - 1]} ${bnDigits(y)} হিজরি`;
 }
 
 const cmpHijri = (a: HijriParts, b: HijriParts) => a.y - b.y || a.m - b.m || a.d - b.d;

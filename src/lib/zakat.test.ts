@@ -123,3 +123,30 @@ describe("hijri hawl", () => {
     expect(nextHawl("2020-03-01", "2026-12-10")! >= "2026-12-10").toBe(true);
   });
 });
+
+import { HIJRI_MONTHS_BN, hijriBn, setHijriOffset, tabularHijri } from "./format";
+
+describe("hijri display", () => {
+  it("uses Bengali Hijri month names, never Gregorian ones", () => {
+    setHijriOffset(0);
+    expect(hijriBn("2026-12-11")).toBe("২ রজব ১৪৪৮ হিজরি");
+    expect(hijriBn("2027-02-09")).toContain("রমযান");
+  });
+
+  it("applies a local moon-sighting offset", () => {
+    setHijriOffset(-1);
+    expect(hijriBn("2026-12-11")).toBe("১ রজব ১৪৪৮ হিজরি");
+    setHijriOffset(0);
+  });
+
+  it("tabular fallback stays within a day or two of Umm al-Qura", () => {
+    for (const iso of ["2025-03-01", "2026-06-15", "2026-12-11", "2030-01-20"]) {
+      const d = new Date(`${iso}T12:00:00`);
+      const a = tabularHijri(d);
+      const b = hijriParts(d);
+      const diff = (a.y - b.y) * 354 + (a.m - b.m) * 29.5 + (a.d - b.d);
+      expect(Math.abs(diff)).toBeLessThanOrEqual(2);
+    }
+    expect(HIJRI_MONTHS_BN).toHaveLength(12);
+  });
+});

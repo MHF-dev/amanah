@@ -3,7 +3,7 @@ import { Field, Notice, NumberInput, Page } from "../components/ui";
 import { emptyData, getData, replaceAll, update, useData } from "../lib/store";
 import type { Karat, NisabBasis } from "../lib/types";
 import { KARAT_LABELS } from "../lib/zakat";
-import { dateBn, todayIso } from "../lib/format";
+import { bnDigits, dateBn, hijriBn, todayIso } from "../lib/format";
 import { promptInstall, usePwa } from "../lib/pwa";
 
 export default function Settings() {
@@ -42,6 +42,28 @@ export default function Settings() {
         <Field label="আপনার নাম" hint="করযে হাসানার লিখিত হিসাবে ব্যবহৃত হবে">
           <input className="input" value={data.settings.name} onChange={(e) => update((d) => ({ ...d, settings: { ...d.settings, name: e.target.value } }))} />
         </Field>
+      </section>
+
+      <section className="card space-y-3">
+        <div>
+          <h2 className="font-semibold">হিজরি তারিখ</h2>
+          <p className="text-xs text-black/55">
+            অ্যাপ সৌদি আরবের উম্মুল কুরা ক্যালেন্ডার ব্যবহার করে। বাংলাদেশে চাঁদ দেখার কারণে তারিখ প্রায়ই এক দিন পিছিয়ে থাকে — ইসলামিক ফাউন্ডেশনের ঘোষিত তারিখের সাথে মিলিয়ে নিন।
+          </p>
+        </div>
+        <div className="grid grid-cols-5 gap-1 rounded-xl bg-black/5 p-1 text-sm font-medium">
+          {[-2, -1, 0, 1, 2].map((n) => (
+            <button
+              key={n}
+              className={`rounded-lg py-2 ${data.settings.hijriOffset === n ? "bg-white shadow-sm" : "text-black/55"}`}
+              onClick={() => update((d) => ({ ...d, settings: { ...d.settings, hijriOffset: n } }))}
+            >
+              {n > 0 ? "+" : n < 0 ? "−" : ""}
+              {bnDigits(Math.abs(n))} দিন
+            </button>
+          ))}
+        </div>
+        <div className="rounded-xl bg-brand-50 p-3 text-center font-semibold text-brand-800">আজ: {hijriBn(todayIso())}</div>
       </section>
 
       <section className="card space-y-3">
