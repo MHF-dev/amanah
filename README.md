@@ -42,7 +42,10 @@ React 19, TypeScript, Vite, Tailwind CSS v4, Vitest।
 | `src/lib/store.ts` | localStorage স্টোর |
 | `src/pages/*` | স্ক্রিনগুলো |
 
-`dist/` একটা স্ট্যাটিক সাইট, তাই GitHub Pages, Netlify বা Cloudflare Pages যেকোনো জায়গায় হোস্ট করা যায়।
+## হোস্টিং (GitHub Pages)
+`main`-এ পুশ করলে `.github/workflows/deploy.yml` টেস্ট চালায়, তারপর বিল্ড করে GitHub Pages-এ ডিপ্লয় করে।
+প্রথমবার একবার চালু করতে হবে: রিপোর **Settings → Pages → Build and deployment → Source: GitHub Actions**।
+সাইটের ঠিকানা হবে: `https://mhf-dev.github.io/amanah/`
 
 ## পরের ধাপ (রোডম্যাপ)
 - ঐচ্ছিক ক্লাউড সিঙ্ক এবং করযে হাসানায় দুই পক্ষের অনলাইন কনফার্মেশন
